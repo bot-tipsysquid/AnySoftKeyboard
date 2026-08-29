@@ -124,14 +124,16 @@ Expected: PASS while all pre-existing colorized-navigation tests remain green.
 - Modify: `ime/app/src/debug/res/values/strings.xml`
 
 **Implementation:**
-- Debug-only `applicationIdSuffix ".tmm346"`.
+- Module-wide `override_app_id = 'com.menny.android.anysoftkeyboard.tmm346'` so every build type is isolated from production data.
+- `shouldBePublished = false` so the diagnostic branch cannot create Play publication tasks.
 - Diagnostic version metadata based on `1.13.8175` / versionCode `8175`.
 - Unmistakable `ASK TMM-346 Diagnostic` app/IME label.
 - Export/viewer activity available only in the debug manifest.
 
 **Verification:**
-- Production ID remains `com.menny.android.anysoftkeyboard` in source configuration.
-- Built package is exactly `com.menny.android.anysoftkeyboard.tmm346`.
+- Production F-Droid ID remains `com.menny.android.anysoftkeyboard`; this branch's module-wide configured ID is diagnostic.
+- Debug APK and generated release manifest both resolve to exactly `com.menny.android.anysoftkeyboard.tmm346`.
+- Publishing is disabled for the module.
 - Manifest target SDK is `35`.
 - Diagnostic launcher/activity and IME service both resolve under the diagnostic package.
 
