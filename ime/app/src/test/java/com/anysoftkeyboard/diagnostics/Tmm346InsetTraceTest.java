@@ -30,6 +30,7 @@ public class Tmm346InsetTraceTest {
 
   @Test
   public void beginCycleAndRecordProduceOrderedJsonLines() throws Exception {
+    String callingThread = Thread.currentThread().getName();
     long cycle = Tmm346InsetTrace.beginCycle(mContext, "onStartInputView", true);
     JSONObject data = new JSONObject().put("finalPadding", 144).put("navBottom", 126);
 
@@ -44,6 +45,9 @@ public class Tmm346InsetTraceTest {
     Assert.assertEquals(
         "8c1db51c8f23d1923d0eb05f70f1bb41d614fb6d", begin.getString("sourceCommit"));
     Assert.assertEquals(Process.myPid(), begin.getInt("processId"));
+    Assert.assertEquals(callingThread, begin.getString("captureThread"));
+    Assert.assertNotEquals(callingThread, begin.getString("writerThread"));
+    Assert.assertEquals(begin.getString("writerThread"), applied.getString("writerThread"));
     Assert.assertTrue(begin.has("device"));
     Assert.assertTrue(begin.has("buildFingerprint"));
     Assert.assertEquals("cycle_begin", begin.getString("event"));

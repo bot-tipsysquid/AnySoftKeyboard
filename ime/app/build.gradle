@@ -3,8 +3,8 @@ import java.util.stream.Collectors
 
 group 'net.evendanan'
 
-ext.override_app_id = 'com.menny.android.anysoftkeyboard'
-ext.shouldBePublished = true
+ext.override_app_id = 'com.menny.android.anysoftkeyboard.tmm346'
+ext.shouldBePublished = false
 ext.override_release_key_alias = 'anysoftkeyboard'
 ext.closedTestingTrackName = 'alpha'
 ext.openTestingTrackName = 'beta'
@@ -66,7 +66,6 @@ android {
         }
 
         debug {
-            applicationIdSuffix ".tmm346"
             buildConfigField("boolean", "TESTING_BUILD", "true")
         }
 

@@ -98,7 +98,7 @@ public abstract class AnySoftKeyboardColorizeNavBar extends AnySoftKeyboardIncog
     final long cycle = Tmm346InsetTrace.beginCycle(this, "onStartInputView", restarting);
     mTmm346TraceCycle = cycle;
     final JSONObject editor = createEditorSnapshot(info, restarting);
-    recordDiagnosticSnapshot("on_start_input_view_entry", cycle, null, editor);
+    recordDiagnosticData("on_start_input_view_entry", cycle, editor);
     super.onStartInputView(info, restarting);
     recordDiagnosticSnapshot("on_start_input_view_after_super", cycle, null, editor);
     setupWindowInsets(cycle);
@@ -172,10 +172,9 @@ public abstract class AnySoftKeyboardColorizeNavBar extends AnySoftKeyboardIncog
                   minimumBottomPadding,
                   bottomPadding);
 
-              recordDiagnosticSnapshot(
+              recordDiagnosticData(
                   "insets_callback_before_apply",
                   cycle,
-                  windowInsets,
                   createPaddingCalculation(
                       navBarInsets, previousBottomPadding, minimumBottomPadding, bottomPadding));
 
@@ -290,12 +289,7 @@ public abstract class AnySoftKeyboardColorizeNavBar extends AnySoftKeyboardIncog
       if (info == null) {
         editor.put("available", false);
       } else {
-        editor
-            .put("available", true)
-            .put("inputType", info.inputType)
-            .put("imeOptions", info.imeOptions)
-            .put("fieldId", info.fieldId)
-            .put("packageName", info.packageName == null ? JSONObject.NULL : info.packageName);
+        editor.put("available", true);
       }
     } catch (JSONException e) {
       Logger.w(TAG, "Failed to create TMM-346 editor snapshot", e);
@@ -344,7 +338,15 @@ public abstract class AnySoftKeyboardColorizeNavBar extends AnySoftKeyboardIncog
     } catch (JSONException jsonError) {
       Logger.w(TAG, "Failed to create TMM-346 error data", jsonError);
     }
-    recordDiagnosticSnapshot(event, cycle, null, data);
+    recordDiagnosticData(event, cycle, data);
+  }
+
+  private void recordDiagnosticData(String event, long cycle, JSONObject data) {
+    try {
+      Tmm346InsetTrace.record(this, cycle, event, data);
+    } catch (Exception e) {
+      Logger.w(TAG, "TMM-346 data record failed without affecting IME behavior", e);
+    }
   }
 
   private void recordDiagnosticSnapshot(
@@ -361,7 +363,7 @@ public abstract class AnySoftKeyboardColorizeNavBar extends AnySoftKeyboardIncog
           data.put(key, additionalData.get(key));
         }
       }
-      Tmm346InsetTrace.record(this, cycle, event, data);
+      recordDiagnosticData(event, cycle, data);
     } catch (Exception e) {
       Logger.w(TAG, "TMM-346 snapshot failed without affecting IME behavior", e);
     }

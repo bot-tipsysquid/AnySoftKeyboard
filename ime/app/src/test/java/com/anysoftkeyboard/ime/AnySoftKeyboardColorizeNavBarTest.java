@@ -374,7 +374,12 @@ public class AnySoftKeyboardColorizeNavBarTest extends AnySoftKeyboardBaseTest {
     Assert.assertNotNull("onStartInputView entry must be recorded", entry);
     Assert.assertNotNull("post-super state must be recorded", afterSuper);
     Assert.assertNotNull("WindowInsets setup state must be recorded", setup);
-    Assert.assertTrue(entry.getJSONObject("data").getJSONObject("editor").has("restarting"));
+    JSONObject editor = entry.getJSONObject("data").getJSONObject("editor");
+    Assert.assertTrue(editor.has("restarting"));
+    Assert.assertFalse(editor.has("packageName"));
+    Assert.assertFalse(editor.has("fieldId"));
+    Assert.assertFalse(editor.has("inputType"));
+    Assert.assertFalse(editor.has("imeOptions"));
 
     JSONObject data = setup.getJSONObject("data");
     Assert.assertTrue(data.has("navigationBarMinHeightPx"));
