@@ -300,6 +300,11 @@ public class KeyboardViewContainerView extends ViewGroup implements ThemeableChi
     }
   }
 
+  /** Returns the absolute offset currently supplied to MainChild views in the diagnostic build. */
+  public int getBottomPaddingForDiagnostics() {
+    return mBottomPadding;
+  }
+
   public interface StripActionProvider {
     @NonNull
     View inflateActionView(@NonNull ViewGroup parent);

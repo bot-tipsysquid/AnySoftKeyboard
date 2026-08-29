@@ -3,8 +3,8 @@ import java.util.stream.Collectors
 
 group 'net.evendanan'
 
-ext.override_app_id = 'com.menny.android.anysoftkeyboard'
-ext.shouldBePublished = true
+ext.override_app_id = 'com.menny.android.anysoftkeyboard.tmm346'
+ext.shouldBePublished = false
 ext.override_release_key_alias = 'anysoftkeyboard'
 ext.closedTestingTrackName = 'alpha'
 ext.openTestingTrackName = 'beta'
@@ -21,6 +21,8 @@ android {
 
         buildConfigField "String", "CRASH_REPORT_EMAIL_ADDRESS", '"' + support_email_address + '"'
 
+        versionCode 8175
+        versionName "1.13.8175-tmm346-diagnostic"
         multiDexEnabled true
     }
 

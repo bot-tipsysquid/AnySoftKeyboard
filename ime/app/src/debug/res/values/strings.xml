@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="ime_name"
-            tools:ignore="MissingTranslation">AnySoftKeyboard Dev</string>
+            tools:ignore="MissingTranslation">ASK TMM-346 Diagnostic</string>
+    <string name="tmm346_app_label">ASK TMM-346 Diagnostic</string>
+    <string name="tmm346_ime_label">ASK TMM-346 Diagnostic Keyboard</string>
+    <string name="tmm346_trace_title">TMM-346 Inset Trace</string>
 </resources>
