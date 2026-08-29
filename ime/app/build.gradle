@@ -21,6 +21,8 @@ android {
 
         buildConfigField "String", "CRASH_REPORT_EMAIL_ADDRESS", '"' + support_email_address + '"'
 
+        versionCode 8175
+        versionName "1.13.8175-tmm346-diagnostic"
         multiDexEnabled true
     }
 
@@ -64,6 +66,7 @@ android {
         }
 
         debug {
+            applicationIdSuffix ".tmm346"
             buildConfigField("boolean", "TESTING_BUILD", "true")
         }
 

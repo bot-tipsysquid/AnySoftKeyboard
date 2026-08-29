@@ -10,8 +10,11 @@ import android.view.WindowManager;
 import androidx.test.core.app.ApplicationProvider;
 import com.anysoftkeyboard.AnySoftKeyboardBaseTest;
 import com.anysoftkeyboard.AnySoftKeyboardRobolectricTestRunner;
+import com.anysoftkeyboard.diagnostics.Tmm346InsetTrace;
 import com.anysoftkeyboard.test.SharedPrefsHelper;
 import com.menny.android.anysoftkeyboard.R;
+import java.util.List;
+import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -344,6 +347,55 @@ public class AnySoftKeyboardColorizeNavBarTest extends AnySoftKeyboardBaseTest {
     Assert.assertNotNull(
         "Input view container should be available",
         mAnySoftKeyboardUnderTest.getInputViewContainer());
+  }
+
+  @Test
+  public void testTmm346TraceCapturesLifecycleAndGeometryBoundary() throws Exception {
+    var context = ApplicationProvider.getApplicationContext();
+    Tmm346InsetTrace.clear(context);
+
+    SharedPrefsHelper.setPrefsValue(R.string.settings_key_colorize_nav_bar, true);
+    simulateFinishInputFlow();
+    simulateOnStartInputFlow(true, createEditorInfoTextWithSuggestionsForSetUp());
+
+    List<String> lines = Tmm346InsetTrace.readLines(context);
+    JSONObject entry = null;
+    JSONObject afterSuper = null;
+    JSONObject setup = null;
+    for (String line : lines) {
+      JSONObject event = new JSONObject(line);
+      switch (event.getString("event")) {
+        case "on_start_input_view_entry" -> entry = event;
+        case "on_start_input_view_after_super" -> afterSuper = event;
+        case "setup_window_insets" -> setup = event;
+      }
+    }
+
+    Assert.assertNotNull("onStartInputView entry must be recorded", entry);
+    Assert.assertNotNull("post-super state must be recorded", afterSuper);
+    Assert.assertNotNull("WindowInsets setup state must be recorded", setup);
+    Assert.assertTrue(entry.getJSONObject("data").getJSONObject("editor").has("restarting"));
+
+    JSONObject data = setup.getJSONObject("data");
+    Assert.assertTrue(data.has("navigationBarMinHeightPx"));
+    Assert.assertTrue(data.has("extraBottomPaddingPx"));
+    Assert.assertTrue(data.has("minimumBottomPaddingPx"));
+    Assert.assertTrue(data.has("containerBottomPaddingPx"));
+    Assert.assertTrue(data.has("orientation"));
+    JSONObject window = data.getJSONObject("window");
+    Assert.assertTrue(window.has("attributes"));
+    Assert.assertTrue(window.has("displayRotation"));
+    Assert.assertTrue(window.has("navigationBarContrastEnforced"));
+    Assert.assertTrue(window.has("lightNavigationBars"));
+    Assert.assertTrue(window.has("lightStatusBars"));
+    Assert.assertTrue(data.getJSONObject("insets").has("root"));
+    JSONObject views = data.getJSONObject("views");
+    Assert.assertTrue(views.has("decor"));
+    Assert.assertTrue(views.has("inputArea"));
+    Assert.assertTrue(views.has("inputAreaParent"));
+    Assert.assertTrue(views.has("inputContainer"));
+    Assert.assertTrue(views.has("mainKeyboard"));
+    Assert.assertTrue(views.getJSONObject("decor").has("windowVisibleDisplayFrame"));
   }
 
   @Implements(Resources.class)
